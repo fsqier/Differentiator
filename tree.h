@@ -11,9 +11,48 @@ typedef double tree_elem_t;
 #define CHECK_EQUAL(arg1, arg2) compare_doubles(arg1, arg2)
 const tree_elem_t POIZON = NAN;
 
+#ifdef TREE_DEBUG
+#define DUMP_CALL(tree, error) \
+    if (tree != NULL) {        \
+        tree->error = error;   \
+    }                          \
+    tree_dump(tree);
+#define ON_DEBUG(...) __VA_ARGS__
+#define TREE_INIT(tree) \
+    tree_init(tree, __FILE__, __FUNCTION__, #tree, __LINE__);
+#define CHECK_TREE(tree)           \
+    error = tree_verify(tree);     \
+    if (error != TREE_OK) {        \
+        VERIFY_ERROR(tree, error); \
+        DUMP_CALL(tree, error);    \
+        return error;              \
+    }
+#define VERIFY_ERROR(tree, error)    \
+    tree->error_file = __FILE__;     \
+    tree->error_func = __FUNCTION__; \
+    tree->error_line = __LINE__;
+#else
+#define ON_DEBUG(...)
+#define CHECK_TREE(tree)       \
+    error = tree_verify(tree); \
+    if (error != TREE_OK) {    \
+        return error;          \
+    }
+#define TREE_INIT(tree) \
+    tree_init(tree);
+#define VERIFY_ERROR(tree, error)
+#define DUMP_CALL(tree, error)
+#endif
+
 enum diff_error_t {
     DIFF_OK = 0,
-    NULL_NODE_GIVEN = 1,
+    NULL_TREE_PTR = 1,
+    BAD_CALLOC = 2,
+    NULL_FILE_POINT = 3,
+    NULL_NODE = 4,
+    WRONG_RIGHT_PARENTNESS = 5,
+    WRONG_LEFT_PARENTNESS = 6,
+    DAMAGED_LEAF_NODE = 7,
 };
 
 enum node_type_e {
@@ -127,49 +166,4 @@ diff_error_t link_nodes(tree_t* tree, tree_node_t* node_pts, tree_node_t* cur_no
 diff_error_t create_node(tree_node_t* node_ptr, char* text, int* pos, tree_t* tree, tree_node_t* cur_node);
 diff_error_t fill_node(tree_node_t* node, char* data, int* pos);
 
-diff_error_t calc_expr(tree_t* tree, FILE* file);
-tree_node_t* copy_node(tree_node_t* node);
-diff_error_t calc_cur_node(tree_node_t* node);
-diff_error_t get_operands(tree_node_t* node, tree_elem_t* operand_1, tree_elem_t* operand_2);
-diff_error_t change_cur_node(tree_node_t* node, tree_elem_t result);
-
-tree_elem_t tree_add(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_subt(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_div(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_mult(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_pow(tree_elem_t operand_1, tree_elem_t operand_2);
-
-tree_elem_t tree_cos(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_tan(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_sin(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_ctan(tree_elem_t operand_1, tree_elem_t operand_2);
-
-tree_elem_t tree_sinh(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_cosh(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_tanh(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_ctanh(tree_elem_t operand_1, tree_elem_t operand_2);
-
-tree_elem_t tree_log(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_ln(tree_elem_t operand_1, tree_elem_t operand_2);
-tree_elem_t tree_exp(tree_elem_t operand_1, tree_elem_t operand_2);
-
-tree_elem_t (*function_array[])(tree_elem_t operand_1,
-                                tree_elem_t operand_2) = {
-    &tree_add,
-    &tree_subt,
-    &tree_div,
-    &tree_mult,
-    &tree_pow,
-    &tree_cos,
-    &tree_tan,
-    &tree_sin,
-    &tree_ctan,
-    &tree_sinh,
-    &tree_cosh,
-    &tree_tanh,
-    &tree_ctanh,
-    &tree_log,
-    &tree_ln,
-    &tree_exp,
-};
 #endif
