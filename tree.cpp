@@ -4,10 +4,23 @@
 #include "string.h"
 #include "sys\stat.h"
 
-diff_error_t tree_init(tree_t* tree) {
+
+diff_error_t tree_init(tree_t* tree ON_DEBUG(, const char* file, const char* func, const char* name, int line)) {
     if (tree == NULL) {
+        return NULL_TREE_PTR;
     }
     tree->root = NULL;
+
+#ifdef TREE_DEBUG
+    tree->birth_file = file;
+    tree->birth_func = func;
+    tree->name = name;
+    tree->birth_line = line;
+    tree->error = DIFF_OK;
+    tree->error_file = NULL;
+    tree->error_func = NULL;
+    tree->error_line = 0;
+#endif
     return DIFF_OK;
 }
 
@@ -34,19 +47,23 @@ diff_error_t get_tree(tree_t* tree, const char* file) {
     diff_error_t error = DIFF_OK;
 
     if (tree == NULL) {
-        //
-    }
-
-    if (check_file(file)) {
-        //
+        VERIFY_ERROR(tree, NULL_TREE_PTR);
+        return NULL_TREE_PTR;
     }
 
     char* buffer = read_from_file(file);
     if (buffer == NULL) {
+        VERIFY_ERROR(tree, BAD_CALLOC);
+        return BAD_CALLOC;
     }
 
     int cur_pos = 0;
     error = fill_tree_struct(tree->root, tree, buffer, &cur_pos);
+
+    if (error) {
+        VERIFY_ERROR(tree, error);
+        return error;
+    }
 
     free(buffer);
     return error;
@@ -131,7 +148,7 @@ diff_error_t fill_tree_struct(tree_node_t* node, tree_t* tree, char* text, int* 
 
 diff_error_t link_nodes(tree_t* tree, tree_node_t* node_ptr, tree_node_t* cur_node) {
     if (tree == NULL) {
-        //
+        return NULL_TREE_PTR;
     }
 
     if (tree->root == NULL) {
@@ -164,7 +181,7 @@ diff_error_t create_node(tree_node_t* node_ptr, char* text, int* pos, tree_t* tr
 
 diff_error_t fill_node(tree_node_t* node, char* data, int* pos) {
     if (node == NULL || data == NULL) {
-        // b
+        return NULL_NODE;
     }
 
     char buff[50] = {};

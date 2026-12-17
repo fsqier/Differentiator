@@ -1,4 +1,5 @@
-#include "tree_dump.h"
+#include "tree.h"
+
 
 #ifdef TREE_DEBUG
 

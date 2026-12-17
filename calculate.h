@@ -1,6 +1,8 @@
 #ifndef CALC_H
 #define CALC_H
 
+#include "tree.h"
+
 diff_error_t calc_expr(tree_t* tree, FILE* file);
 tree_node_t* copy_node(tree_node_t* node);
 diff_error_t calc_cur_node(tree_node_t* node);

@@ -1,14 +1,14 @@
 #include "differentiator.h"
-
+#include "calculate.h"
 #include "Latex.h"
-#include "tree.h"
 
 diff_error_t differential_mode(tree_t* tree, FILE* file) {
     diff_error_t error = DIFF_OK;
 
     tree_t diff_tree = {};
-    error = tree_init(&diff_tree);
+    error = TREE_INIT(&diff_tree);
     if (error) {
+        VERIFY_ERROR(tree, error);
         return error;
     }
 
@@ -16,6 +16,7 @@ diff_error_t differential_mode(tree_t* tree, FILE* file) {
 
     error = fwrite_diff_steps(file, &diff_tree, tree, 1);
     if (error) {
+        VERIFY_ERROR(tree, error);
         return error;
     }
 
@@ -23,6 +24,7 @@ diff_error_t differential_mode(tree_t* tree, FILE* file) {
 
     error = tree_destroy(&diff_tree);
     if (error) {
+        VERIFY_ERROR(tree, error);
         return error;
     }
 
@@ -153,7 +155,7 @@ diff_error_t remove_unnecessary(tree_node_t* node, size_t* changes) {
     diff_error_t error = DIFF_OK;
 
     if (node == NULL)
-        return NULL_NODE_GIVEN;
+        return NULL_NODE;
 
     if (_R != NULL && _TYPE(_R) == OP) {
         error = remove_unnecessary(_R, changes);
@@ -207,7 +209,7 @@ diff_error_t fold_node(tree_node_t* node, tree_node_t* removable, tree_node_t* t
     diff_error_t error = DIFF_OK;
 
     if (node == NULL || removable == NULL || tight_up == NULL)
-        return error;
+        return NULL_NODE;
 
     if (changes != NULL)
         (*changes)++;

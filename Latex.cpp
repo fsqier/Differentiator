@@ -1,5 +1,5 @@
-#include "Latex.h"
 
+#include "Latex.h"
 #include "differentiator.h"
 
 diff_error_t fwrite_tex_intro(FILE* file) {
@@ -54,7 +54,7 @@ diff_error_t fprintf_tree(FILE* file, tree_t* tree) {
 
 diff_error_t fprintf_current_node(FILE* file, tree_node_t* node) {
     if (node == NULL)
-        return NULL_NODE_GIVEN;
+        return NULL_NODE;
 
     if (node->right == NULL && node->left == NULL) {
         if (node->type == CONST)

@@ -1,7 +1,6 @@
+#include "Latex.h"
 #include "calculate.h"
 
-#include "Latex.h"
-#include "tree.h"
 
 diff_error_t calc_expr(tree_t* tree, FILE* file) {
     diff_error_t error = DIFF_OK;
@@ -9,14 +8,18 @@ diff_error_t calc_expr(tree_t* tree, FILE* file) {
     fprintf_count_intro_tex(file, tree);
 
     tree_t calc_tree = {};
-    error = tree_init(&calc_tree);
+    error = TREE_INIT(&calc_tree);
     if (error) {
+        VERIFY_ERROR(tree, error);
+        DUMP_CALL(tree, error);
         return error;
     }
 
     calc_tree.root = copy_node(tree->root);
     error = calc_cur_node(calc_tree.root);
     if (error) {
+        VERIFY_ERROR(tree, error);
+        DUMP_CALL(tree, error);
         return error;
     }
     fprintf_count_result_tex(file, &calc_tree);
@@ -47,19 +50,22 @@ tree_node_t* copy_node(tree_node_t* node) {
 diff_error_t calc_cur_node(tree_node_t* node) {
     diff_error_t error = DIFF_OK;
 
-    if (node == NULL)
-        return DIFF_OK;
+    if (node == NULL) {
+        return NULL_NODE;
+    }
 
     if ((node->left != NULL) && ((node->left)->type == OP)) {
         error = calc_cur_node(node->left);
-        if (error)
+        if (error) {
             return error;
+        }
     }
 
     if ((node->right != NULL) && ((node->right)->type == OP)) {
         error = calc_cur_node(node->right);
-        if (error)
+        if (error) {
             return error;
+        }
     }
 
     tree_elem_t operand_1 = POIZON;
@@ -67,14 +73,16 @@ diff_error_t calc_cur_node(tree_node_t* node) {
     tree_elem_t result = POIZON;
 
     error = get_operands(node, &operand_1, &operand_2);
-    if (error)
+    if (error) {
         return error;
+    }
 
     result = function_array[(node->data).op - 1](operand_1, operand_2);
 
     error = change_cur_node(node, result);
-    if (error)
+    if (error) {
         return error;
+    }
 
     return error;
 }
@@ -83,7 +91,7 @@ diff_error_t get_operands(tree_node_t* node, tree_elem_t* operand_1, tree_elem_t
     diff_error_t error = DIFF_OK;
 
     if (node == NULL)
-        return DIFF_OK;
+        return NULL_NODE;
 
     if ((node->left)->type == VAR)
         *operand_1 = var_array[((node->left)->data).var - 1].value.digit;

@@ -12,32 +12,20 @@ typedef double tree_elem_t;
 const tree_elem_t POIZON = NAN;
 
 #ifdef TREE_DEBUG
-#define DUMP_CALL(tree, error) \
-    if (tree != NULL) {        \
-        tree->error = error;   \
-    }                          \
+#define DUMP_CALL(tree, err) \
+    if (tree != NULL) {      \
+        tree->error = err;   \
+    }                        \
     tree_dump(tree);
 #define ON_DEBUG(...) __VA_ARGS__
 #define TREE_INIT(tree) \
     tree_init(tree, __FILE__, __FUNCTION__, #tree, __LINE__);
-#define CHECK_TREE(tree)           \
-    error = tree_verify(tree);     \
-    if (error != TREE_OK) {        \
-        VERIFY_ERROR(tree, error); \
-        DUMP_CALL(tree, error);    \
-        return error;              \
-    }
 #define VERIFY_ERROR(tree, error)    \
     tree->error_file = __FILE__;     \
     tree->error_func = __FUNCTION__; \
     tree->error_line = __LINE__;
 #else
 #define ON_DEBUG(...)
-#define CHECK_TREE(tree)       \
-    error = tree_verify(tree); \
-    if (error != TREE_OK) {    \
-        return error;          \
-    }
 #define TREE_INIT(tree) \
     tree_init(tree);
 #define VERIFY_ERROR(tree, error)
@@ -151,7 +139,7 @@ struct tree_t {
     tree_node_t* root;
 };
 
-diff_error_t tree_init(tree_t* tree);
+diff_error_t tree_init(tree_t* tree ON_DEBUG(, const char* file, const char* func, const char* name, int line));
 diff_error_t tree_destroy(tree_t* tree);
 diff_error_t destroy_all_nodes(tree_node_t* node);
 
@@ -165,5 +153,26 @@ diff_error_t fill_tree_struct(tree_node_t* node, tree_t* tree, char* text, int* 
 diff_error_t link_nodes(tree_t* tree, tree_node_t* node_pts, tree_node_t* cur_node);
 diff_error_t create_node(tree_node_t* node_ptr, char* text, int* pos, tree_t* tree, tree_node_t* cur_node);
 diff_error_t fill_node(tree_node_t* node, char* data, int* pos);
+
+#ifdef TREE_DEBUG
+const char* error_message[] = {
+    "No errors",
+    "Tree pointer is NULL",
+    "Memory allocation failed",
+    "Tree is already destroyed",
+    "Tree is already initialized",
+    "Node pointer is NULL",
+    "File pointer is NULL",
+    "Wrong parent pointer in right child",
+    "Wrong parent pointer in left child",
+    "Damaged leaf node",
+    "Node value is null",
+};
+
+void tree_dump(tree_t* tree);
+void dump_in_log(tree_t* tree);
+void dump_error_info(tree_t* tree, FILE* fp);
+void dump_tree_info(tree_t* tree, FILE* fp);
+#endif
 
 #endif

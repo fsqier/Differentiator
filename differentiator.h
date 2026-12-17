@@ -1,6 +1,8 @@
 #ifndef DIFF_H
 #define DIFF_H
 
+#include "tree.h"
+
 #define _ADD(arg_1, arg_2) new_node(OP, (node_data){.op = ADD}, arg_1, arg_2)
 #define _MUL(arg_1, arg_2) new_node(OP, (node_data){.op = MUL}, arg_1, arg_2)
 #define _DIV(arg_1, arg_2) new_node(OP, (node_data){.op = DIV}, arg_1, arg_2)

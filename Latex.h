@@ -1,6 +1,5 @@
 #ifndef LATEX_H
 #define LATEX_H
-
 #include "tree.h"
 
 diff_error_t fwrite_tex_intro(FILE* file);
